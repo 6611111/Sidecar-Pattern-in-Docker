@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+
+  service:
+    build: ./service
+    container_name: app_service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./logs:/logs
+
+  sidecar:
+    image: fluent/fluent-bit:latest
+    container_name: log_sidecar
+    volumes:
+      - ./logs:/logs
+      - ./fluentbit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf
+    command: /fluent-bit/bin/fluent-bit -c /fluent-bit/etc/fluent-bit.conf
+    depends_on:
+      - service
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - service
+
